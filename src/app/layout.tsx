@@ -7,15 +7,16 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 import "./globals.css";
 
-// optional: if the file is not here in the first instant, the fallback paints
-// and is kept. That stops a late font swap from becoming the mobile LCP.
-// A preloaded Anton still wins on a fast desktop connection.
+// swap: Anton is the brand, so it must always arrive. It is preloaded and
+// small (one weight, latin only), and next/font sizes the fallback to Anton's
+// metrics so the swap doesn't shift the layout.
 const display = Anton({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-display",
-  display: "optional",
+  display: "swap",
   preload: true,
+  adjustFontFallback: true,
 });
 
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "optional", preload: false });

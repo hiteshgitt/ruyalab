@@ -297,3 +297,81 @@ button {
   width: min(80vw, 26rem);
   height: auto;
 }
+
+/* ---------------------------------------------------------------- Page transitions
+   Same-origin navigations cross-fade, and a product panel on the homepage
+   morphs into its product page hero (shared view-transition-name). Browsers
+   without support simply navigate. Off for reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+[data-header] {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
+  animation: 0.35s ease both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both vt-rise-in;
+}
+
+/* Panels keep their own content while they morph, so nothing stretches */
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ---------------------------------------------------------------- Cursor label
+   A round "View" label that follows precise pointers over product panels.
+   Created by the boot script; purely decorative. */
+
+.cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: -3.25rem 0 0 -3.25rem;
+  border-radius: 50%;
+  background: var(--c-invert);
+  color: var(--c-invert-text);
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  scale: 0;
+  transition: scale 0.45s var(--ease-spring);
+}
+
+.cursor-label[data-on] {
+  scale: 1;
+}

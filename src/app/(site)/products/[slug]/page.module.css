@@ -563,3 +563,219 @@
 .toWork:hover {
   color: var(--c-text);
 }
+
+/* ---------- Flagship hero: edge to edge */
+
+.heroBleed {
+  padding-inline: clamp(0.5rem, 1vw, 1rem);
+}
+
+.heroVisualBleed {
+  aspect-ratio: 4 / 4;
+}
+
+@media (min-width: 768px) {
+  .heroVisualBleed {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroVisualBleed {
+    aspect-ratio: auto;
+    height: min(82svh, 58vw);
+  }
+}
+
+/* ---------- Flagship story: sticky visual, steps scroll past it */
+
+.story {
+  display: grid;
+  gap: var(--gutter);
+}
+
+.storyStage {
+  display: none;
+}
+
+.storySteps {
+  display: grid;
+  gap: clamp(3rem, 2rem + 4vw, 5rem);
+  list-style: none;
+}
+
+.storyStep {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 34rem;
+}
+
+.storyStep p {
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--c-text-2);
+}
+
+.storyNum {
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  color: var(--c-orange-text);
+}
+
+.storyTitle {
+  font-family: var(--f-display);
+  font-size: var(--t-h3);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* Mobile: each step carries its own visual */
+.storyInline {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--s-4);
+  padding: var(--s-6) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--p-bg);
+}
+
+.storyPhone {
+  width: min(16rem, 70%);
+  height: auto;
+  border-radius: 1.6rem;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+
+.stageArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+}
+
+@media (min-width: 1024px) {
+  .story {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .storyStage {
+    display: block;
+    grid-column: 1 / span 6;
+  }
+  .storySticky {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s-5));
+    height: calc(100svh - var(--nav-h) - var(--s-7));
+    max-height: 52rem;
+    border-radius: var(--r-lg);
+    background: var(--p-bg);
+    overflow: hidden;
+  }
+  .storyFrame {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(2rem, 4vw, 4rem);
+    opacity: 0;
+    transform: translateY(6%) scale(0.96);
+    transition:
+      opacity 0.6s ease,
+      transform 0.9s var(--ease-out);
+  }
+  .storyFrame .storyPhone {
+    width: auto;
+    height: 100%;
+    max-height: 44rem;
+  }
+  .storyCount {
+    position: absolute;
+    left: var(--s-5);
+    bottom: var(--s-4);
+    color: var(--p-ink);
+  }
+  .storySteps {
+    grid-column: 8 / -1;
+    gap: 0;
+  }
+  .storyStep {
+    min-height: 75svh;
+    align-content: center;
+    opacity: 0.35;
+    transition: opacity 0.5s ease;
+  }
+  .storyStep[data-current] {
+    opacity: 1;
+  }
+  .storyInline {
+    display: none;
+  }
+  /* Without the boot script nothing is marked current; show the first frame */
+  [data-story]:not([data-active]) .storyFrame[data-n="0"] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-story]:not([data-active]) .storyStep {
+    opacity: 1;
+  }
+}
+
+.story[data-active="0"] .storyFrame[data-n="0"],
+[data-story][data-active="0"] .storyFrame[data-n="0"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-story][data-active="0"] .storyCountNow::before {
+  content: "01 ";
+}
+
+.story[data-active="1"] .storyFrame[data-n="1"],
+[data-story][data-active="1"] .storyFrame[data-n="1"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-story][data-active="1"] .storyCountNow::before {
+  content: "02 ";
+}
+
+.story[data-active="2"] .storyFrame[data-n="2"],
+[data-story][data-active="2"] .storyFrame[data-n="2"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-story][data-active="2"] .storyCountNow::before {
+  content: "03 ";
+}
+
+.story[data-active="3"] .storyFrame[data-n="3"],
+[data-story][data-active="3"] .storyFrame[data-n="3"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-story][data-active="3"] .storyCountNow::before {
+  content: "04 ";
+}
+
+.story[data-active="4"] .storyFrame[data-n="4"],
+[data-story][data-active="4"] .storyFrame[data-n="4"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-story][data-active="4"] .storyCountNow::before {
+  content: "05 ";
+}
+
+.story[data-active="5"] .storyFrame[data-n="5"],
+[data-story][data-active="5"] .storyFrame[data-n="5"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-story][data-active="5"] .storyCountNow::before {
+  content: "06 ";
+}

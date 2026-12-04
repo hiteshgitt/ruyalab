@@ -8,6 +8,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       className={`${styles.toggle} ${className ?? ""}`}
       data-theme-toggle=""
       aria-label="Toggle color theme"
+      // The head script relabels this button for the saved theme before React hydrates.
+      suppressHydrationWarning
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className={styles.icon}>
         <g className={styles.rays} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getProduct, products } from "@/data/products";
+import { getProduct, products, type Product, type StoryStep } from "@/data/products";
 import { RevealScope } from "@/components/motion/RevealScope";
 import { Button } from "@/components/ui/Button";
 import { ProductVisual } from "@/components/products/ProductVisual";
@@ -60,6 +60,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const i = products.findIndex((p) => p.slug === product.slug);
   const next = products[(i + 1) % products.length];
   const live = product.stage === "live";
+  const flagship = Boolean(product.story);
   const theme = { "--p-bg": product.theme.bg, "--p-ink": product.theme.ink, "--p-acc": product.theme.acc } as CSSProperties;
   const siteShots = product.shots.filter((s) => s.kind === "site");
   const tallShots = product.shots.filter((s) => s.kind !== "site");
@@ -116,10 +117,57 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        <div className={styles.hero} data-reveal>
-          <ProductVisual product={product} priority className={styles.heroVisual} />
-        </div>
+        {!flagship && (
+          <div className={styles.hero}>
+            <ProductVisual product={product} className={styles.heroVisual} />
+          </div>
+        )}
       </RevealScope>
+
+      {/* Flagships open edge to edge. No reveal on the hero: it is the view-transition target. */}
+      {flagship && (
+        <div className={styles.heroBleed}>
+          <ProductVisual product={product} className={`${styles.heroVisual} ${styles.heroVisualBleed}`} />
+        </div>
+      )}
+
+      {/* Flagships: the product told as a story, with a sticky visual */}
+      {product.story && (
+        <section className={`container ${styles.section}`} aria-labelledby="story-title" data-story>
+          <div className={`grid ${styles.sectionHead}`}>
+            <h2 id="story-title" className={`display ${styles.h2}`} data-split>
+              {product.story.title}
+            </h2>
+            <p className={styles.sectionNote}>{product.story.intro}</p>
+          </div>
+          <div className={styles.story}>
+            <div className={styles.storyStage} aria-hidden="true">
+              <div className={styles.storySticky}>
+                {product.story.steps.map((step, n) => (
+                  <div key={step.title} className={styles.storyFrame} data-n={n}>
+                    <StoryVisual step={step} product={product} />
+                  </div>
+                ))}
+                <p className={`label ${styles.storyCount}`}>
+                  <span className={styles.storyCountNow} />/ {String(product.story.steps.length).padStart(2, "0")}
+                </p>
+              </div>
+            </div>
+            <ol className={styles.storySteps}>
+              {product.story.steps.map((step, n) => (
+                <li key={step.title} className={styles.storyStep} data-story-step>
+                  <div className={styles.storyInline}>
+                    <StoryVisual step={step} product={product} labelled />
+                  </div>
+                  <span className={styles.storyNum}>{String(n + 1).padStart(2, "0")}</span>
+                  <h3 className={styles.storyTitle}>{step.title}</h3>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* 2. Introduction */}
       <section className={`container ${styles.section}`} aria-labelledby="intro-title">
@@ -296,5 +344,48 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </footer>
       </RevealScope>
     </article>
+  );
+}
+
+/** One story step's visual: a real phone capture, or a stage of the product's timeline art. */
+function StoryVisual({ step, product, labelled = false }: { step: StoryStep; product: Product; labelled?: boolean }) {
+  const v = step.visual;
+  if (v.kind === "stage") {
+    return <StageArt stage={v.stage} product={product} />;
+  }
+  return (
+    <img
+      className={styles.storyPhone}
+      src={v.src}
+      alt={labelled ? v.alt : ""}
+      width={v.width}
+      height={v.height}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+/** WebMonitor's Release Radar as three moments on one line; the current one lit. */
+function StageArt({ stage, product }: { stage: number; product: Product }) {
+  const labels = ["ANNOUNCED", "FIX SHIPS", "PATCHED"];
+  const { bg, ink, acc } = product.theme;
+  return (
+    <svg viewBox="0 0 800 600" className={styles.stageArt} style={{ background: bg }} role="presentation">
+      <line x1="120" x2="680" y1="300" y2="300" stroke={ink} strokeOpacity="0.2" strokeWidth="10" strokeLinecap="round" />
+      <line x1="120" x2={120 + stage * 280} y1="300" y2="300" stroke={ink} strokeWidth="10" strokeLinecap="round" />
+      {labels.map((l, i) => (
+        <g key={l} transform={`translate(${120 + i * 280} 300)`}>
+          <circle r={i === stage ? 46 : 26} fill={i <= stage ? ink : bg} stroke={ink} strokeWidth="6" />
+          {i === stage && <circle r="16" fill={acc} />}
+          <text y={i % 2 ? 110 : -80} textAnchor="middle" fill={ink} fontSize="26" letterSpacing="2" style={{ fontFamily: "var(--f-mono)" }}>
+            {l}
+          </text>
+        </g>
+      ))}
+      <text x="400" y="540" textAnchor="middle" fill={ink} fontSize="70" style={{ fontFamily: "var(--f-display)" }}>
+        {["MITIGATE NOW", "UPGRADE THIS SITE", "CONFIRMED LIVE"][stage]}
+      </text>
+    </svg>
   );
 }

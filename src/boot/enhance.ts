@@ -419,6 +419,74 @@ function bootPlaybooks() {
   sync();
 }
 
+/** Product art loops run only while the art is on screen. */
+function bootArt() {
+  const arts = document.querySelectorAll<SVGSVGElement>("[data-art]");
+  if (!arts.length) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.setAttribute("data-live", "");
+        else e.target.removeAttribute("data-live");
+      });
+    },
+    { rootMargin: "10% 0px" },
+  );
+  arts.forEach((a) => io.observe(a));
+}
+
+/** A round label ("View") that follows precise pointers over [data-cursor] areas. */
+function bootCursor() {
+  if (!matchMedia(`${FINE} and ${MOTION_OK}`).matches) return;
+  const targets = document.querySelectorAll<HTMLElement>("[data-cursor]");
+  if (!targets.length) return;
+  const label = document.createElement("div");
+  label.className = "cursor-label";
+  label.setAttribute("aria-hidden", "true");
+  document.body.appendChild(label);
+  const x = gsap.quickTo(label, "x", { duration: 0.45, ease: "power3.out" });
+  const y = gsap.quickTo(label, "y", { duration: 0.45, ease: "power3.out" });
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      x(e.clientX);
+      y(e.clientY);
+    },
+    { passive: true },
+  );
+  targets.forEach((t) => {
+    t.addEventListener("pointerenter", () => {
+      label.textContent = t.dataset.cursor || "View";
+      label.dataset.on = "";
+    });
+    t.addEventListener("pointerleave", () => label.removeAttribute("data-on"));
+  });
+  // Leaving the page (or a view transition starting) hides it.
+  window.addEventListener("pagehide", () => label.removeAttribute("data-on"));
+}
+
+/** Flagship stories: the step nearest the middle of the screen drives the sticky visual. */
+function bootStory() {
+  document.querySelectorAll<HTMLElement>("[data-story]").forEach((root) => {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>("[data-story-step]"));
+    const set = (i: number) => {
+      root.style.setProperty("--step", String(i));
+      root.dataset.active = String(i);
+      steps.forEach((s, n) => (n === i ? s.setAttribute("data-current", "") : s.removeAttribute("data-current")));
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) set(steps.indexOf(e.target as HTMLElement));
+        });
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    steps.forEach((s) => io.observe(s));
+    set(0);
+  });
+}
+
 /** Ensure the gtag stub exists so events queue correctly before the script loads. */
 function ensureGtag() {
   window.dataLayer = window.dataLayer || [];
@@ -530,6 +598,9 @@ declare global {
 }
 
 bootMotion();
+bootArt();
+bootCursor();
+bootStory();
 bootTilt();
 bootDevice();
 bootMascots();

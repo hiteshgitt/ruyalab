@@ -9,6 +9,15 @@
  * use procedural artwork instead of an invented UI.
  */
 
+import type { ArtMotif } from "@/components/products/ProductArt";
+
+export type StoryStep = {
+  title: string;
+  body: string;
+  /** A real capture, or an index into the product's art-driven stage graphic. */
+  visual: ProductShot | { kind: "stage"; stage: number };
+};
+
 export type ProductStage = "live" | "development" | "prototype" | "early";
 
 export type ProductShot = {
@@ -49,7 +58,10 @@ export type Product = {
   liveLabel?: string;
   theme: ProductTheme;
   /** Homepage visual: a real capture, or procedural art when none exists. */
-  cover: ProductShot | { kind: "procedural"; motif: "pulse" | "voice" | "loop" };
+  /** Homepage and hero visual: original art drawn for the product (see ProductArt). */
+  cover: { kind: "procedural"; motif: ArtMotif };
+  /** Flagships only: a step-by-step story with a sticky visual. */
+  story?: { title: string; intro: string; steps: StoryStep[] };
   intro: string;
   problem: string;
   solution: string;
@@ -95,7 +107,16 @@ export const products: Product[] = [
     liveUrl: "https://webmonitor.ruyalab.com/",
     liveLabel: "Open WebMonitor",
     theme: { bg: "#ffd000", ink: "#0b0b0d", acc: "#2f45ff" },
-    cover: site("webmonitor", "WebMonitor"),
+    cover: { kind: "procedural", motif: "pulse" },
+    story: {
+      title: "Release Radar",
+      intro: "Outside scanners guess. WebMonitor's integration runs inside each site, so it knows the exact version — and follows every security release until each site is patched.",
+      steps: [
+        { title: "Before the release", body: "A security release is announced. WebMonitor matches it to the exact PHP, Node.js, WordPress or Next.js version each site runs, and sends the mitigation to apply now, plus the release time.", visual: { kind: "stage", stage: 0 } },
+        { title: "Release day", body: "The moment the fix ships, each affected site gets the exact version to install. Sites whose settings rule the issue out are marked not exposed, so teams fix what matters first.", visual: { kind: "stage", stage: 1 } },
+        { title: "After the upgrade", body: "One-minute checks see the new version live and confirm it — with how long patching took. Agencies get a fleet view and a PDF patch report for clients.", visual: { kind: "stage", stage: 2 } },
+      ],
+    },
     intro:
       "WebMonitor watches WordPress, Laravel, Next.js and PHP websites around the clock: real response times, downtime incidents, errors, security and SEO health, on the web and on a phone.",
     problem:
@@ -141,7 +162,7 @@ export const products: Product[] = [
     liveUrl: "https://ruyashield.ruyalab.com/",
     liveLabel: "Preview the product site",
     theme: { bg: "#0b0b0d", ink: "#f3f2ee", acc: "#8f5bff" },
-    cover: site("ruyashield", "RuyaShield"),
+    cover: { kind: "procedural", motif: "shield" },
     intro:
       "RuyaShield checks the websites an organisation is authorised to test, explains each finding with cited evidence, and only calls something fixed after an independent re-test passes.",
     problem:
@@ -186,7 +207,7 @@ export const products: Product[] = [
     liveUrl: "https://ruyaflow.ruyalab.com/",
     liveLabel: "Visit the product site",
     theme: { bg: "#f4efe4", ink: "#0b0b0d", acc: "#f24426" },
-    cover: site("ruyaflow", "RuyaFlow"),
+    cover: { kind: "procedural", motif: "flow" },
     intro:
       "RuyaFlow is a table-first website delivery workspace for agencies. It tracks every page of a client website from design to launch: each stage has a gate, every bug has an owner, and approvals are tied to the exact version the client saw.",
     problem:
@@ -270,13 +291,17 @@ export const products: Product[] = [
     liveUrl: "https://talkel.ruyalab.com/",
     liveLabel: "Open Talkel",
     theme: { bg: "#2f45ff", ink: "#ffffff", acc: "#ffd000" },
-    cover: {
-      src: "/products/talkel/call-600.webp",
-      alt: "Talkel's call screen during a practice conversation with the AI character Maya",
-      width: 600,
-      height: 1067,
-      kind: "phone",
-      caption: "A live practice call",
+    cover: { kind: "procedural", motif: "call" },
+    story: {
+      title: "One call, start to finish",
+      intro: "Real screens from the Talkel app, in the order you'd use them.",
+      steps: [
+        { title: "Pick the moment", body: "Choose an open practice scenario or one of eleven missions — a job interview, a raise, a visa interview — and set the pressure from one to five.", visual: { src: "/products/talkel/mission-600.webp", alt: "Talkel mission selection screen", width: 600, height: 1067, kind: "phone", caption: "Missions" } },
+        { title: "Speak on a real call", body: "An AI character listens, replies, asks follow-ups and pushes back — in an Indian, American, British or Australian accent.", visual: { src: "/products/talkel/call-600.webp", alt: "Talkel call screen during a practice conversation", width: 600, height: 1067, kind: "phone", caption: "The call" } },
+        { title: "See every fix", body: "Usually within a minute: grammar, more natural phrasing, Hinglish translated word for word, filler words and pauses — explained in English or Hindi.", visual: { src: "/products/talkel/corrections-600.webp", alt: "Talkel corrections screen after a call", width: 600, height: 1067, kind: "phone", caption: "Corrections" } },
+        { title: "Try the moment again", body: "Replay the exact line that went wrong until it comes out the way you meant it.", visual: { src: "/products/talkel/try-again-600.webp", alt: "Talkel try-again screen", width: 600, height: 1067, kind: "phone", caption: "Try again" } },
+        { title: "Watch it add up", body: "Skills and progress tracked across every call, with ten free minutes of practice a day.", visual: { src: "/products/talkel/progress-600.webp", alt: "Talkel progress screen", width: 600, height: 1067, kind: "phone", caption: "Progress" } },
+      ],
     },
     intro:
       "Talkel is a real-time voice call with an AI partner. People rehearse a job interview, a salary talk or a tough client call, then get a clear list of what to improve.",

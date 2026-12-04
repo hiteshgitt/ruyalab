@@ -42,6 +42,8 @@ const crawlerHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Metadata always in <head>: link previews, crawlers and audit tools all see it.
+  htmlLimitedBots: /.*/,
   // Talkel and Web Monitor moved from client work to their own product pages.
   async redirects() {
     return [

@@ -1,0 +1,236 @@
+.art {
+  overflow: visible;
+}
+
+/* Every loop is paused until the art is on screen ([data-live]) */
+.art:not([data-live]) * {
+  animation-play-state: paused !important;
+}
+
+/* Reduced motion: no loops, and every drawn element shown complete */
+@media (prefers-reduced-motion: reduce) {
+  .art * {
+    animation: none !important;
+  }
+  .art .draw {
+    stroke-dasharray: none;
+  }
+  .art .check {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* WebMonitor */
+.draw {
+  stroke-dasharray: 0.22 0.78;
+  animation: draw 3.2s linear infinite;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 1.6s var(--ease-out) infinite;
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.tick {
+  animation: tick 2.4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes tick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* RuyaShield */
+.scan {
+  animation: scan 3.6s var(--ease-in-out) infinite;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(560px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.check {
+  stroke-dasharray: 1;
+  animation: check 3.6s var(--ease-out) infinite;
+}
+
+@keyframes check {
+  0%,
+  45% {
+    stroke-dashoffset: 1;
+  }
+  65%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* RuyaFlow */
+.grow {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: grow 5s var(--ease-out) infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes grow {
+  0% {
+    transform: scaleX(0);
+  }
+  35%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 5s var(--ease-spring) infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes pop {
+  0%,
+  10% {
+    transform: scale(0);
+  }
+  25%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp 5s var(--ease-spring) infinite;
+}
+
+@keyframes stamp {
+  0%,
+  30% {
+    opacity: 0;
+    scale: 1.6;
+  }
+  42%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Rugo */
+.breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.bob {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bob 0.9s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+
+@keyframes bob {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1.05);
+  }
+}
+
+/* Talkel */
+.ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 2.4s var(--ease-out) infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.float {
+  animation: float 5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Talkel Schools */
+.spin {
+  transform-origin: 800px 540px;
+  animation: spin 14s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

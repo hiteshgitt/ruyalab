@@ -55,13 +55,19 @@ export function Products() {
         </nav>
 
         <ol className={`grid ${styles.list}`}>
-          {products.map((p, i) => {
+          {products.map((p) => {
             const titleId = `product-title-${p.slug}`;
             return (
               <li key={p.slug} id={`product-${p.slug}`} className={styles.item} data-slot={p.slug} data-product>
                 <article aria-labelledby={titleId} className={styles.card}>
-                  <a href={`/products/${p.slug}`} className={styles.visualLink} tabIndex={-1} aria-hidden="true">
-                    <ProductVisual product={p} priority={i === 0} className={styles.visual} />
+                  <a
+                    href={`/products/${p.slug}`}
+                    className={styles.visualLink}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    data-cursor={p.stage === "live" ? "View" : "Explore"}
+                  >
+                    <ProductVisual product={p} className={styles.visual} />
                   </a>
 
                   <div className={styles.caption} data-reveal-group>
