@@ -90,6 +90,61 @@
   }
 }
 
+/* Hover vibration: the card buzzes once and the logo wiggles into its tilt */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .item:hover {
+    animation: card-buzz 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+  .item:hover .logo {
+    animation: logo-wiggle 0.7s var(--ease-out) both;
+  }
+}
+
+@keyframes card-buzz {
+  0% {
+    translate: 0 0;
+  }
+  15% {
+    translate: -2px -2px;
+  }
+  30% {
+    translate: 2px -4px;
+  }
+  45% {
+    translate: -1.5px -4px;
+  }
+  60% {
+    translate: 1.5px -4px;
+  }
+  75% {
+    translate: -0.5px -4px;
+  }
+  100% {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes logo-wiggle {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  20% {
+    transform: scale(1.2) rotate(-14deg);
+  }
+  40% {
+    transform: scale(1.18) rotate(10deg);
+  }
+  60% {
+    transform: scale(1.16) rotate(-9deg);
+  }
+  80% {
+    transform: scale(1.15) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1.15) rotate(-6deg);
+  }
+}
+
 /* Desktop: each group is a row — label rail on the left, logos on the right */
 @media (min-width: 900px) {
   .groups {
