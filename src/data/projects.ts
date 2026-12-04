@@ -1,8 +1,7 @@
 /**
- * Portfolio entries. "Live" entries are products Ruyalab built and runs;
- * "Client work" entries are commissions, described without naming the client
- * (no client name, logo or live link). Extend (or wire to a CMS) using the
- * same shape.
+ * Selected client work: commissions described without naming the client
+ * (no client name, logo or live link). Products Ruyalab builds and owns live
+ * in src/data/products.ts. Extend (or wire to a CMS) using the same shape.
  */
 
 export type ProjectStatus = "Live" | "Client work";
@@ -32,48 +31,6 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-  {
-    slug: "talkel",
-    name: "Talkel",
-    client: "Talkel — Ruyalab product",
-    industry: "EdTech",
-    services: ["Voice AI", "Android app", "Web app"],
-    summary:
-      "An AI phone-call partner for rehearsing the English conversations that matter — interviews, salary talks, tough client calls — then seeing exactly what to fix.",
-    year: 2026,
-    status: "Live",
-    visual: "call",
-    liveUrl: "https://talkel.ruyalab.com/",
-    caseStudy: {
-      challenge:
-        "Plenty of people read and write English well but freeze when they have to speak it under pressure — a job interview, a raise, an unhappy client. Most apps drill vocabulary; almost none let you rehearse the moment itself.",
-      approach:
-        "A real-time voice call with AI characters who react, ask follow-ups and push back. Open practice scenarios sit alongside eleven missions with five pressure levels, interviews tailored to your own role, and Indian, American, British or Australian accents. After each call Talkel scores the conversation and lists every fix — grammar, more natural phrasing, Hinglish translated word for word, filler words and pauses — explained in English or Hindi.",
-      outcome:
-        "Live on the web with an Android app on the way to the Play Store. Ten free minutes of practice every day, and custom topics let people rehearse their own situation.",
-    },
-  },
-  {
-    slug: "web-monitor",
-    name: "Web Monitor",
-    client: "Web Monitor — Ruyalab product",
-    industry: "Developer tools",
-    services: ["SaaS platform", "Mobile app", "Integrations"],
-    summary:
-      "Round-the-clock monitoring for WordPress, Laravel, Next.js and PHP sites — real response times, downtime alerts, security and SEO health, on the web and your phone.",
-    year: 2026,
-    status: "Live",
-    visual: "pulse",
-    liveUrl: "https://webmonitor.ruyalab.com/",
-    caseStudy: {
-      challenge:
-        "Teams run WordPress, Laravel, Next.js and plain PHP sites side by side, and too often hear a site is slow or down from a customer. A basic uptime ping says a site answered — not whether it is healthy.",
-      approach:
-        "A small integration for each platform — a WordPress plugin, an npm package, Composer packages for Laravel and CodeIgniter, or one endpoint for anything else — reports real health, performance, SEO and security data. Every site is checked every minute, downtime opens an incident and a push alert, and a Pro Advanced view adds AI insights built on the site's own history.",
-      outcome:
-        "Live with a free Basic plan, a web dashboard and the same live view on Android and iPhone. Every number comes from a real check — when something can't be measured, it says so instead of guessing.",
-    },
-  },
   {
     slug: "wellness-publishing-platform",
     name: "Wellness Journal",

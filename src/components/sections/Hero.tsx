@@ -6,7 +6,7 @@ import { Mascot } from "@/components/mascot/Mascot";
 import { Button } from "@/components/ui/Button";
 import { Flower } from "@/components/ui/Shapes";
 import { CapabilityIcon } from "@/components/ui/CapabilityIcon";
-import { projects } from "@/data/projects";
+import { products, liveProducts } from "@/data/products";
 import { capabilities } from "@/data/services";
 import styles from "./Hero.module.css";
 
@@ -67,7 +67,7 @@ export function Hero() {
                 experiences and high-craft websites without the handoff between three vendors.
               </p>
               <div className={styles.ctas} data-hero-fade>
-                <Button href="#work" arrow="down">
+                <Button href="#products" arrow="down">
                   Explore our work
                 </Button>
                 <Button href="#contact" variant="ghost" arrow className={styles.ghostOnYellow}>
@@ -107,7 +107,7 @@ export function Hero() {
                 </div>
                 <div>
                   <dt className="paren">Live products</dt>
-                  <dd>{String(projects.filter((p) => p.status === "Live").length).padStart(2, "0")}</dd>
+                  <dd>{String(liveProducts.length).padStart(2, "0")}</dd>
                 </div>
               </dl>
             </div>
@@ -118,8 +118,8 @@ export function Hero() {
             <div className={styles.card}>
               <Mascot pose="grow" decorative className={styles.cardImg} />
               <div>
-                <p className={styles.cardNum}>{String(projects.length).padStart(2, "0")}</p>
-                <p className={styles.cardTxt}>Selected projects</p>
+                <p className={styles.cardNum}>{String(products.length).padStart(2, "0")}</p>
+                <p className={styles.cardTxt}>Products of our own</p>
               </div>
             </div>
             <span className={styles.drag}>↖ drag me</span>

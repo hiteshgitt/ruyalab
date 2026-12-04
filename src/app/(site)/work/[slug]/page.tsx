@@ -56,7 +56,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       <RevealScope className="container">
         <nav aria-label="Breadcrumb" className={styles.crumbs}>
           <a href="/#work" className="label">
-            ← Selected work
+            ← Selected client work
           </a>
         </nav>
 

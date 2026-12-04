@@ -1,0 +1,140 @@
+.panel {
+  position: relative;
+  container-type: inline-size;
+  min-height: 18rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--r-lg);
+  background: var(--p-bg);
+  color: var(--p-ink);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+
+/* Product name set as a giant wordmark along the top edge */
+.wordmark {
+  position: absolute;
+  top: 0.04em;
+  left: 0.06em;
+  z-index: 0;
+  font-size: clamp(3.5rem, 19cqi, 16rem);
+  line-height: 0.82;
+  white-space: nowrap;
+  opacity: 0.14;
+  pointer-events: none;
+  transition: transform 1.1s var(--ease-out);
+}
+
+.panel[data-kind="art"] .wordmark {
+  opacity: 0.18;
+}
+
+/* ---------- Real captures */
+
+.mediaWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: #0b0b0d;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.12),
+    0 40px 80px -30px rgb(0 0 0 / 0.55);
+  transition: transform 1.1s var(--ease-out);
+}
+
+.frame[data-frame="site"] {
+  width: 84%;
+  margin-bottom: -6%;
+  border-radius: 14px 14px 0 0;
+  padding-top: 2.1rem;
+  translate: 4% 0;
+}
+
+.frame[data-frame="phone"] {
+  width: clamp(9rem, 46cqi, 17rem);
+  margin-bottom: -18%;
+  border-radius: clamp(1.4rem, 5cqi, 2.4rem);
+  padding: 0.45rem;
+}
+
+.frame[data-frame="phone"] .img {
+  border-radius: calc(clamp(1.4rem, 5cqi, 2.4rem) - 0.45rem);
+}
+
+.chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.1rem;
+  padding-inline: 0.85rem;
+  background: #19191d;
+}
+
+.chrome i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.url {
+  margin-left: 0.75rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.66);
+  font-family: var(--f-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Procedural art */
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.artSvg {
+  width: 100%;
+  height: 100%;
+  transition: transform 1.4s var(--ease-out);
+}
+
+/* ---------- Hover: the product lifts toward you */
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :global(a):hover .frame,
+  .panel:hover .frame {
+    transform: translateY(-3%) scale(1.025);
+  }
+  :global(a):hover .artSvg,
+  .panel:hover .artSvg {
+    transform: scale(1.05) rotate(-1.5deg);
+  }
+  :global(a):hover .wordmark,
+  .panel:hover .wordmark {
+    transform: translateX(2.5%);
+  }
+}

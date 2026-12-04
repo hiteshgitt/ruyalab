@@ -17,9 +17,17 @@ for (const block of blocks) {
   if (slug && block.includes("caseStudy:")) slugs.push(slug);
 }
 
+const productsSrc = readFileSync(join(root, "src/data/products.ts"), "utf8");
+const productSlugs = [...productsSrc.matchAll(/^    slug: "([^"]+)",$/gm)].map((m) => m[1]);
+
 const lastmod = new Date().toISOString();
 const urls = [
   { loc: `${site}/`, changefreq: "monthly", priority: "1" },
+  ...productSlugs.map((slug) => ({
+    loc: `${site}/products/${slug}`,
+    changefreq: "monthly",
+    priority: "0.8",
+  })),
   ...slugs.map((slug) => ({
     loc: `${site}/work/${slug}`,
     changefreq: "yearly",

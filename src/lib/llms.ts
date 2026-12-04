@@ -1,4 +1,5 @@
 import { projects } from "@/data/projects";
+import { products } from "@/data/products";
 import { capabilities, playbooks, process, stack } from "@/data/services";
 import { site } from "@/lib/site";
 
@@ -9,8 +10,10 @@ import { site } from "@/lib/site";
  */
 
 const studies = projects.filter((p) => p.caseStudy);
-const products = studies.filter((p) => p.status === "Live");
-const clientWork = studies.filter((p) => p.status !== "Live");
+const clientWork = studies;
+
+const productLine = (p: (typeof products)[number]) =>
+  `- [${p.name}](${site.url}/products/${p.slug}): ${p.description} (${p.category}; status: ${p.status})${p.liveUrl && p.stage === "live" ? ` Live at ${p.liveUrl}` : ""}`;
 
 const line = (p: (typeof studies)[number]) =>
   `- [${p.name}](${site.url}/work/${p.slug}): ${p.summary} (${p.industry}; ${p.services.join(", ")})${p.liveUrl ? ` Live at ${p.liveUrl}` : ""}`;
@@ -22,19 +25,20 @@ export function llmsIndex(description: string = site.description): string {
 
 Ruyalab is an independent creative technology studio. Design, engineering and AI are done by the same team. It ships digital products, AI-powered experiences, marketing websites, interactive 3D, and headless content platforms — without a handoff between three vendors.
 
-The projects listed under "Products" are built and run by Ruyalab. The projects listed under "Client work" were built for clients, whose names are kept confidential.
+The entries under "Products" are built and owned by Ruyalab; each carries its real status (live, in development, prototype or early stage). The entries under "Client work" were built for clients, whose names are kept confidential.
 
 ## Pages
 
 - [Home](${site.url}/): Studio overview, capabilities, process, technology and contact form
-- [Selected work](${site.url}/#work): Products and client work with summaries
+- [Our products](${site.url}/#products): Products built and owned by Ruyalab, with their status
+- [Selected client work](${site.url}/#work): Client projects with summaries
 - [Capabilities](${site.url}/#capabilities): The five disciplines the studio offers
 - [Studio](${site.url}/#studio): Approach and working playbooks
 - [Contact](${site.url}/#contact): Enquiry form for new projects
 
 ## Products
 
-${products.map(line).join("\n")}
+${products.map(productLine).join("\n")}
 
 ## Client work
 
@@ -62,7 +66,7 @@ export function llmsFull(description: string = site.description): string {
       (p) => `### ${p.name}
 
 URL: ${site.url}/work/${p.slug}
-Status: ${p.status === "Live" ? `Live product, ${p.year}` : `Client work (client confidential), ${p.year}`}${p.liveUrl ? `\nLive site: ${p.liveUrl}` : ""}
+Status: Client work (client confidential), ${p.year}${p.liveUrl ? `\nLive site: ${p.liveUrl}` : ""}
 Industry: ${p.industry}
 Services: ${p.services.join(", ")}
 
@@ -98,9 +102,31 @@ ${playbooks.map((b) => `### ${b.label}\n\n${b.steps.map((s, i) => `${i + 1}. **$
 
 ${stack.map((g) => `- **${g.label}** (${g.note}): ${g.items.join(", ")}`).join("\n")}
 
-## Work
+## Products
 
-Entries marked "Live" are products built and run by Ruyalab; the rest were built for clients, whose names are kept confidential.
+${products
+  .map(
+    (p) => `### ${p.name}
+
+URL: ${site.url}/products/${p.slug}
+Category: ${p.category}
+Status: ${p.status}. ${p.statusNote}${p.liveUrl ? `\nProduct site: ${p.liveUrl}` : ""}
+
+${p.intro}
+
+**The problem.** ${p.problem}
+
+**The solution.** ${p.solution}
+
+**Features.** ${p.features.map((f) => `${f.title}: ${f.body}`).join(" ")}
+
+**Technology.** ${p.stack.join(", ")}`,
+  )
+  .join("\n\n")}
+
+## Selected client work
+
+These were built for clients, whose names are kept confidential.
 
 ${caseStudies}
 `;

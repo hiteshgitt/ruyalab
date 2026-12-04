@@ -1,5 +1,6 @@
 import { Hero } from "@/components/sections/Hero";
 import { Work } from "@/components/sections/Work";
+import { Products } from "@/components/sections/Products";
 import { Capabilities } from "@/components/sections/Capabilities";
 import { Studio } from "@/components/sections/Studio";
 import { Process } from "@/components/sections/Process";
@@ -13,8 +14,9 @@ export default function Home() {
     <>
       <Hero />
       <Marquee items={capabilities.map((c) => c.title)} speed={45} className="band" />
-      <Work />
       <Capabilities />
+      <Products />
+      <Work />
       <Studio />
       <Process />
       <Technology />

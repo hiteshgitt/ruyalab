@@ -1,0 +1,297 @@
+.section {
+  padding-block: var(--s-section);
+}
+
+/* ---------- Statement under the heading */
+
+.intro {
+  row-gap: var(--s-5);
+  margin-bottom: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+
+.statement {
+  grid-column: 1 / -1;
+  max-width: 22ch;
+  font-size: var(--t-h3);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.creed {
+  grid-column: 1 / -1;
+  align-self: end;
+  color: var(--c-text);
+}
+
+@media (min-width: 1024px) {
+  .statement {
+    grid-column: 1 / span 9;
+  }
+  .creed {
+    grid-column: 10 / -1;
+    text-align: right;
+  }
+}
+
+/* ---------- Product index: product-specific navigation */
+
+.index {
+  margin-bottom: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  border-block: 1px solid var(--c-line);
+}
+
+.index ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+}
+
+.indexLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.25rem;
+  font-weight: 600;
+  font-size: var(--t-small);
+  transition: color var(--d-fast) ease;
+}
+
+.indexLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--p-acc);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--d-base) var(--ease-out);
+}
+
+.indexLink:hover::after,
+.indexLink:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.indexNum {
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  color: var(--c-orange-text);
+}
+
+.indexName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.indexDot {
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: auto;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--c-text-3);
+}
+
+.indexDot[data-stage="live"] {
+  background: #2bd46a;
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  .index ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .index ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .indexLink {
+    padding-inline: 0.25rem 0.5rem;
+  }
+}
+
+/* ---------- The spread */
+
+.list {
+  list-style: none;
+  row-gap: clamp(3.5rem, 2rem + 5vw, 7rem);
+  align-items: start;
+}
+
+.item {
+  grid-column: 1 / -1;
+  min-width: 0;
+  scroll-margin-top: calc(var(--nav-h) + var(--s-5));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.visualLink {
+  display: block;
+  border-radius: var(--r-lg);
+}
+
+/* Mobile and tablet: a steady ratio per visual kind */
+.visual {
+  height: auto;
+  aspect-ratio: 4 / 3.5;
+}
+
+.caption {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 44rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em;
+  color: var(--c-text);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+}
+
+.name {
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 4.75rem);
+}
+
+.nameLink {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 0.06em;
+  background-position: 0 92%;
+  background-repeat: no-repeat;
+  transition: background-size var(--d-base) var(--ease-out);
+}
+
+.nameLink:hover,
+.card:has(.visualLink:hover) .nameLink {
+  background-size: 100% 0.06em;
+}
+
+.desc {
+  max-width: 36rem;
+  color: var(--c-text-2);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-1);
+}
+
+.more,
+.out {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  font-size: var(--t-small);
+}
+
+.more {
+  padding: 0 1.1rem;
+  border-radius: var(--r-pill);
+  background: var(--c-invert);
+  color: var(--c-invert-text);
+  transition: background-color var(--d-fast) ease;
+}
+
+.more:hover {
+  background: var(--c-blue);
+  color: #fff;
+}
+
+.out {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.out:hover {
+  color: var(--c-blue);
+}
+
+/* Tablet: two up, flagships full width */
+@media (min-width: 768px) {
+  .item {
+    grid-column: span 6;
+  }
+  .item[data-slot="webmonitor"],
+  .item[data-slot="talkel"] {
+    grid-column: 1 / -1;
+  }
+  .item[data-slot="webmonitor"] .visual,
+  .item[data-slot="talkel"] .visual {
+    aspect-ratio: 16 / 9;
+  }
+  .visual {
+    aspect-ratio: 4 / 4.2;
+  }
+}
+
+/*
+ * Desktop: an asymmetric editorial spread, kept in reading order.
+ *   Row 1  WebMonitor (flagship, 8)   ·  RuyaShield (4, dropped)
+ *   Row 2  RuyaFlow (5)               ·  Rugo (6, dropped)
+ *   Row 3  Talkel (flagship, 7)       ·  Talkel Schools (4, dropped)
+ */
+@media (min-width: 1024px) {
+  .visual {
+    aspect-ratio: auto;
+    height: clamp(20rem, 6rem + 26vw, 40rem);
+  }
+
+  .item[data-slot="webmonitor"],
+  .item[data-slot="talkel"] {
+    grid-column: 1 / span 8;
+  }
+  .item[data-slot="webmonitor"] .visual,
+  .item[data-slot="talkel"] .visual {
+    aspect-ratio: auto;
+    height: clamp(26rem, 8rem + 34vw, 52rem);
+  }
+
+  .item[data-slot="ruyashield"] {
+    grid-column: 9 / -1;
+    margin-top: clamp(6rem, 12vw, 16rem);
+  }
+
+  .item[data-slot="ruyaflow"] {
+    grid-column: 1 / span 5;
+  }
+
+  .item[data-slot="rugo"] {
+    grid-column: 7 / -1;
+    margin-top: clamp(4rem, 9vw, 11rem);
+  }
+
+  .item[data-slot="talkel"] {
+    grid-column: 2 / span 7;
+  }
+
+  .item[data-slot="talkel-school"] {
+    grid-column: 9 / -1;
+    margin-top: clamp(6rem, 14vw, 18rem);
+  }
+}

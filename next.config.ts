@@ -42,6 +42,13 @@ const crawlerHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Talkel and Web Monitor moved from client work to their own product pages.
+  async redirects() {
+    return [
+      { source: "/work/talkel", destination: "/products/talkel", permanent: true },
+      { source: "/work/web-monitor", destination: "/products/webmonitor", permanent: true },
+    ];
+  },
   async headers() {
     return [
       // Keep sitemap/robots light — Google's fetch often fails on heavy Worker responses.

@@ -94,6 +94,22 @@ function bootMotion() {
       );
     });
 
+    // Products: each panel opens from a soft inset while its capture rises and the wordmark slides in.
+    q<HTMLElement>("[data-product]").forEach((item) => {
+      const panel = item.querySelector<HTMLElement>("[data-product-panel]");
+      if (!panel) return;
+      const media = panel.querySelector("[data-product-media]");
+      const word = panel.querySelector("[data-product-word]");
+      const tl = gsap.timeline({ scrollTrigger: { trigger: item, start: "top 85%", once: true } });
+      tl.fromTo(
+        panel,
+        { clipPath: "inset(14% 6% 0% 6% round 40px)" },
+        { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1.4, ease: "expo.out", clearProps: "clipPath" },
+      );
+      if (media) tl.from(media, { yPercent: 16, duration: 1.5, ease: "expo.out", clearProps: "transform" }, 0);
+      if (word) tl.from(word, { xPercent: -10, autoAlpha: 0, duration: 1.5, ease: "expo.out", clearProps: "all" }, 0.12);
+    });
+
     document.querySelectorAll<HTMLElement>("[data-hero-intro]").forEach((root) => {
       const content = root.querySelector("[data-hero-content]");
       if (!content) return;
@@ -487,6 +503,8 @@ function bootAnalytics() {
   const path = location.pathname;
   const work = path.match(/^\/work\/([^/]+)\/?$/);
   if (work) track("case_study_view", { project: work[1] });
+  const product = path.match(/^\/products\/([^/]+)\/?$/);
+  if (product) track("product_view", { product: product[1] });
 
   document.addEventListener(
     "click",
