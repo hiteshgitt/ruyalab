@@ -90,37 +90,10 @@
   }
 }
 
-/* Hover vibration: the card buzzes once and the logo wiggles into its tilt */
+/* Hover vibration: the logo wiggles into its tilt (the card itself just lifts) */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .item:hover {
-    animation: card-buzz 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  }
   .item:hover .logo {
     animation: logo-wiggle 0.7s var(--ease-out) both;
-  }
-}
-
-@keyframes card-buzz {
-  0% {
-    translate: 0 0;
-  }
-  15% {
-    translate: -2px -2px;
-  }
-  30% {
-    translate: 2px -4px;
-  }
-  45% {
-    translate: -1.5px -4px;
-  }
-  60% {
-    translate: 1.5px -4px;
-  }
-  75% {
-    translate: -0.5px -4px;
-  }
-  100% {
-    translate: 0 -4px;
   }
 }
 

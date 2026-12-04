@@ -65,7 +65,6 @@ export function Products() {
                     className={styles.visualLink}
                     tabIndex={-1}
                     aria-hidden="true"
-                    data-cursor={p.stage === "live" ? "View" : "Explore"}
                   >
                     <ProductVisual product={p} className={styles.visual} />
                   </a>

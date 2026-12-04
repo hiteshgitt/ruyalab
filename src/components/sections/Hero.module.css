@@ -49,7 +49,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .word span {
     animation: word-in 1.2s var(--ease-out) both;
-    animation-delay: calc(var(--i) * 0.05s);
+    animation-delay: calc(var(--intro, 0s) + var(--i) * 0.05s);
   }
 }
 
@@ -391,10 +391,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .line {
     animation: hero-rise 1.2s var(--ease-out) both;
-    animation-delay: calc(0.25s + var(--i, 0) * 0.08s);
+    animation-delay: calc(var(--intro, 0s) + 0.25s + var(--i, 0) * 0.08s);
   }
   .stage [data-hero-fade] {
-    animation: hero-fade 1s var(--ease-out) 0.5s both;
+    animation: hero-fade 1s var(--ease-out) calc(var(--intro, 0s) + 0.5s) both;
   }
 }
 

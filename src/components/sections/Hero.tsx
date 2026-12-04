@@ -18,7 +18,7 @@ export function Hero() {
     <section className={styles.hero} aria-labelledby="hero-title">
       <HeroIntro className={`container ${styles.stage}`}>
         {/* Giant wordmark — decorative; each letter reacts to hover */}
-        <p className={styles.word} aria-hidden="true">
+        <p className={styles.word} aria-hidden="true" data-hero-word>
           {WORD.map((ch, i) => (
             <span key={i} style={{ "--i": i } as CSSProperties}>
               {ch}

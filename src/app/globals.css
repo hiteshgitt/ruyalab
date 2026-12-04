@@ -346,116 +346,87 @@ button {
   }
 }
 
-/* ---------------------------------------------------------------- Cursor
-   Dot + trailing ring for precise pointers, created by the boot script, which
-   also adds .has-cursor. Without it the native cursor stays. */
-
-.has-cursor,
-.has-cursor * {
-  cursor: none;
-}
-
-/* Text entry keeps the real I-beam */
-.has-cursor :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]), textarea, select, [contenteditable=true]) {
-  cursor: text;
-}
-
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 200;
-  pointer-events: none;
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-[data-cursor-on] .cursor-dot,
-[data-cursor-on] .cursor-ring {
-  opacity: 1;
-}
-
-.cursor-dot {
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  background: #fff;
-  mix-blend-mode: difference;
-  transition: opacity 0.25s ease;
-}
-
-.cursor-ring {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin: -1.25rem 0 0 -1.25rem;
-  border: 1.5px solid #fff;
-  mix-blend-mode: difference;
-  transition:
-    opacity 0.3s ease,
-    width 0.45s var(--ease-spring),
-    height 0.45s var(--ease-spring),
-    margin 0.45s var(--ease-spring),
-    background-color 0.3s ease,
-    border-color 0.3s ease;
-}
-
-.cursor-ring__label {
-  font-family: var(--f-mono);
-  font-size: var(--t-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-/* Note: GSAP writes scale: none inline when it moves these, so states use size and opacity. */
-
-/* Over links and buttons: the ring opens into a wide outline, the dot steps back */
-.cursor-ring[data-state="link"] {
-  width: 4.5rem;
-  height: 4.5rem;
-  margin: -2.25rem 0 0 -2.25rem;
-  border-width: 1px;
-  background: rgb(255 255 255 / 0.12);
-}
-
-.cursor-ring[data-state] ~ .cursor-dot {
-  opacity: 0;
-}
-
-/* Over product panels: a solid "View" bubble (no blending, so it reads) */
-.cursor-ring[data-state="view"] {
-  width: 6.5rem;
-  height: 6.5rem;
-  margin: -3.25rem 0 0 -3.25rem;
-  border-color: var(--c-invert);
-  background: var(--c-invert);
-  color: var(--c-invert-text);
-  mix-blend-mode: normal;
-}
-
-/* Over text fields the native I-beam takes over */
-[data-cursor-on] .cursor-ring[data-state="text"] {
-  opacity: 0;
-}
-
-/* Press: the ring tightens */
-.cursor-ring[data-down]:not([data-state="view"]) {
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: -0.875rem 0 0 -0.875rem;
-}
-
-.cursor-ring[data-state="view"][data-down] {
-  width: 5.5rem;
-  height: 5.5rem;
-  margin: -2.75rem 0 0 -2.75rem;
-}
+/* ---------------------------------------------------------------- Magnetic
+   */
 
 /* Magnetic elements move with the translate property, so their own transforms are untouched */
 [data-magnetic] {
   translate: calc(var(--mx, 0) * 1px) calc(var(--my, 0) * 1px);
+}
+
+/* ---------------------------------------------------------------- Intro
+   First homepage visit only (see components/motion/Intro.tsx). The hero's
+   own entrance waits for it through --intro. */
+
+.intro {
+  display: none;
+}
+
+html[data-intro] {
+  --intro: 1.45s;
+}
+
+html[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-5);
+  background: #0b0b0d;
+  color: #f3f2ee;
+  pointer-events: none;
+  will-change: transform;
+  animation: intro-lift 0.9s var(--ease-in-out) 1.25s forwards;
+}
+
+.intro__word {
+  display: flex;
+  overflow: clip;
+  font-family: var(--f-display);
+  font-size: clamp(4rem, 2rem + 13vw, 16rem);
+  line-height: 0.9;
+}
+
+.intro__word span {
+  display: block;
+  animation: intro-letter 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 0.06s);
+}
+
+.intro__word span:nth-child(odd) {
+  color: var(--c-yellow);
+}
+
+.intro__tag {
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  animation: intro-fade 0.6s ease 0.5s both;
+}
+
+@keyframes intro-letter {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+/* Hero wordmark handed to the WebGL particles (boot/particles.ts) once they draw */
+[data-hero-word][data-gl] > span {
+  color: transparent !important;
 }

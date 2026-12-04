@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { bootParticles } from "./particles";
 
 const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 const FINE = "(hover: hover) and (pointer: fine)";
@@ -108,6 +109,19 @@ function bootMotion() {
       );
       if (media) tl.from(media, { yPercent: 16, duration: 1.5, ease: "expo.out", clearProps: "transform" }, 0);
       if (word) tl.from(word, { xPercent: -10, autoAlpha: 0, duration: 1.5, ease: "expo.out", clearProps: "all" }, 0.12);
+    });
+
+    // Scroll-built art: each motif's layers assemble as the panel scrolls in, tied to scroll position.
+    q<SVGSVGElement>("[data-product] [data-art]").forEach((svg) => {
+      const layers = svg.querySelectorAll("[data-build]");
+      const lines = svg.querySelectorAll<SVGPathElement>("[data-build-draw]");
+      if (!layers.length) return;
+      const panel = svg.closest("[data-product-panel]") ?? svg;
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: panel, start: "top 92%", end: "top 30%", scrub: 0.8 },
+      });
+      tl.from(layers, { opacity: 0, y: 70, scale: 0.94, transformOrigin: "50% 50%", stagger: 0.18, ease: "power2.out" }, 0);
+      if (lines.length) tl.fromTo(lines, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none" }, 0);
     });
 
     document.querySelectorAll<HTMLElement>("[data-hero-intro]").forEach((root) => {
@@ -419,6 +433,86 @@ function bootPlaybooks() {
   sync();
 }
 
+/**
+ * Living product art. Pointer over a panel: layers shift with depth, chips are
+ * pushed away, and each motif reacts at the pointer (see ProductArt.module.css).
+ * Phones: the same depth shift follows device tilt where no permission is needed.
+ */
+function bootLivingArt() {
+  if (!matchMedia(MOTION_OK).matches) return;
+  const arts = Array.from(document.querySelectorAll<SVGSVGElement>("[data-art]"));
+  if (!arts.length) return;
+
+  arts.forEach((svg) => {
+    const panel = svg.closest<HTMLElement>("[data-product-panel]") ?? svg.parentElement;
+    if (!panel) return;
+    const repel = Array.from(svg.querySelectorAll<SVGGraphicsElement>("[data-repel]"));
+    const centers = new Map<Element, { x: number; y: number }>();
+    const centre = (el: SVGGraphicsElement) => {
+      let c = centers.get(el);
+      if (!c) {
+        const b = el.getBBox();
+        c = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        centers.set(el, c);
+      }
+      return c;
+    };
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = panel.getBoundingClientRect();
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return;
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+        svg.style.setProperty("--px", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        svg.style.setProperty("--py", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+        svg.style.setProperty("--ax", pt.x.toFixed(1));
+        svg.style.setProperty("--ay", pt.y.toFixed(1));
+        svg.setAttribute("data-hover", "");
+        repel.forEach((el) => {
+          const c = centre(el);
+          const dx = c.x - pt.x;
+          const dy = c.y - pt.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const push = Math.max(0, 260 - dist) * 0.35;
+          el.style.translate = `${((dx / dist) * push).toFixed(1)}px ${((dy / dist) * push).toFixed(1)}px`;
+        });
+      });
+    };
+    panel.addEventListener("pointermove", move, { passive: true });
+    panel.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(raf);
+      svg.removeAttribute("data-hover");
+      svg.style.setProperty("--px", "0");
+      svg.style.setProperty("--py", "0");
+      repel.forEach((el) => (el.style.translate = ""));
+    });
+  });
+
+  // Phone tilt drives the depth layers (Android and others that need no permission).
+  if (!matchMedia(FINE).matches && "DeviceOrientationEvent" in window) {
+    let raf = 0;
+    window.addEventListener(
+      "deviceorientation",
+      (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const px = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 25)).toFixed(3);
+          const py = Math.max(-1, Math.min(1, ((e.beta ?? 0) - 45) / 25)).toFixed(3);
+          arts.forEach((svg) => {
+            if (!svg.hasAttribute("data-live")) return;
+            svg.style.setProperty("--px", px);
+            svg.style.setProperty("--py", py);
+          });
+        });
+      },
+      { passive: true },
+    );
+  }
+}
+
 /** Product art loops run only while the art is on screen. */
 function bootArt() {
   const arts = document.querySelectorAll<SVGSVGElement>("[data-art]");
@@ -435,81 +529,9 @@ function bootArt() {
   arts.forEach((a) => io.observe(a));
 }
 
-/**
- * Custom cursor for precise pointers: a dot that tracks exactly and a ring
- * that trails it, inverting against whatever is underneath. The ring grows
- * over links and buttons, becomes a "View" bubble over [data-cursor] areas,
- * squeezes on press and steps aside over text fields (native I-beam returns).
- * [data-magnetic] elements lean toward the pointer and spring back.
- * Never on touch, never with reduced motion; purely decorative.
- */
-function bootCursor() {
+/** Magnetic elements lean toward a precise pointer and spring back. */
+function bootMagnets() {
   if (!matchMedia(`${FINE} and ${MOTION_OK}`).matches) return;
-
-  const ring = document.createElement("div");
-  ring.className = "cursor-ring";
-  const label = document.createElement("span");
-  label.className = "cursor-ring__label";
-  ring.appendChild(label);
-  const dot = document.createElement("div");
-  dot.className = "cursor-dot";
-  [ring, dot].forEach((el) => {
-    el.setAttribute("aria-hidden", "true");
-    document.body.appendChild(el);
-  });
-  document.documentElement.classList.add("has-cursor");
-
-  const dx = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power2.out" });
-  const dy = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power2.out" });
-  const rx = gsap.quickTo(ring, "x", { duration: 0.5, ease: "power3.out" });
-  const ry = gsap.quickTo(ring, "y", { duration: 0.5, ease: "power3.out" });
-
-  const INTERACTIVE = "a, button, [role=tab], label, summary, [data-sticker], [tabindex]:not([tabindex='-1'])";
-  const TEXT = "input:not([type=checkbox]):not([type=radio]):not([type=submit]), textarea, select, [contenteditable=true]";
-  let shown = false;
-
-  const setState = (target: Element | null) => {
-    const view = target?.closest<HTMLElement>("[data-cursor]");
-    if (view) {
-      ring.dataset.state = "view";
-      label.textContent = view.dataset.cursor || "View";
-      return;
-    }
-    label.textContent = "";
-    if (target?.closest(TEXT)) ring.dataset.state = "text";
-    else if (target?.closest(INTERACTIVE)) ring.dataset.state = "link";
-    else delete ring.dataset.state;
-  };
-
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-      dx(e.clientX);
-      dy(e.clientY);
-      rx(e.clientX);
-      ry(e.clientY);
-      if (!shown) {
-        shown = true;
-        gsap.set([ring, dot], { x: e.clientX, y: e.clientY });
-        document.documentElement.dataset.cursorOn = "";
-      }
-    },
-    { passive: true },
-  );
-  document.addEventListener("pointerover", (e) => setState(e.target as Element), { passive: true });
-  document.addEventListener("pointerdown", () => (ring.dataset.down = ""), { passive: true });
-  document.addEventListener("pointerup", () => delete ring.dataset.down, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => {
-    shown = false;
-    delete document.documentElement.dataset.cursorOn;
-  });
-  window.addEventListener("pagehide", () => {
-    delete ring.dataset.state;
-    label.textContent = "";
-  });
-
-  // Magnetic elements: pull toward the pointer by a fraction of the offset.
   document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
     const strength = Number(el.dataset.magnetic) || 0.3;
     const mx = gsap.quickTo(el, "--mx", { duration: 0.4, ease: "power3.out" });
@@ -658,8 +680,10 @@ declare global {
 }
 
 bootMotion();
+bootParticles();
 bootArt();
-bootCursor();
+bootLivingArt();
+bootMagnets();
 bootStory();
 bootTilt();
 bootDevice();
