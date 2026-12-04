@@ -51,6 +51,7 @@ export function Button(props: LinkProps | ButtonProps) {
         <a
           href={href}
           className={cls}
+          data-magnetic="0.3"
           {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           {...anchorRest}
         >
@@ -59,14 +60,16 @@ export function Button(props: LinkProps | ButtonProps) {
       );
     }
     return (
-      <a href={href} className={cls} {...anchorRest}>
+      <a href={href} className={cls}
+          data-magnetic="0.3" {...anchorRest}>
         <Inner arrow={arrow}>{children}</Inner>
       </a>
     );
   }
 
   return (
-    <button className={cls} {...(rest as ComponentPropsWithoutRef<"button">)}>
+    <button className={cls}
+          data-magnetic="0.3" {...(rest as ComponentPropsWithoutRef<"button">)}>
       <Inner arrow={arrow}>{children}</Inner>
     </button>
   );

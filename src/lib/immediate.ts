@@ -138,6 +138,8 @@ export const IMMEDIATE_SCRIPT = `(function(){
   addEventListener("pointerdown",start,{once:true,passive:true});
   addEventListener("keydown",start,{once:true});
   addEventListener("scroll",start,{once:true,passive:true});
+  // A real mouse moving means a desktop visitor: start so the custom cursor appears at once.
+  addEventListener("pointermove",function m(e){if(e.pointerType==="mouse"){removeEventListener("pointermove",m);start();}},{passive:true});
   // Contact form: load enhance as soon as someone focuses a field so submit is intercepted.
   document.addEventListener("focusin",function(e){
     if(e.target&&e.target.closest&&e.target.closest("[data-contact-form]"))start();

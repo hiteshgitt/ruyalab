@@ -435,34 +435,94 @@ function bootArt() {
   arts.forEach((a) => io.observe(a));
 }
 
-/** A round label ("View") that follows precise pointers over [data-cursor] areas. */
+/**
+ * Custom cursor for precise pointers: a dot that tracks exactly and a ring
+ * that trails it, inverting against whatever is underneath. The ring grows
+ * over links and buttons, becomes a "View" bubble over [data-cursor] areas,
+ * squeezes on press and steps aside over text fields (native I-beam returns).
+ * [data-magnetic] elements lean toward the pointer and spring back.
+ * Never on touch, never with reduced motion; purely decorative.
+ */
 function bootCursor() {
   if (!matchMedia(`${FINE} and ${MOTION_OK}`).matches) return;
-  const targets = document.querySelectorAll<HTMLElement>("[data-cursor]");
-  if (!targets.length) return;
-  const label = document.createElement("div");
-  label.className = "cursor-label";
-  label.setAttribute("aria-hidden", "true");
-  document.body.appendChild(label);
-  const x = gsap.quickTo(label, "x", { duration: 0.45, ease: "power3.out" });
-  const y = gsap.quickTo(label, "y", { duration: 0.45, ease: "power3.out" });
+
+  const ring = document.createElement("div");
+  ring.className = "cursor-ring";
+  const label = document.createElement("span");
+  label.className = "cursor-ring__label";
+  ring.appendChild(label);
+  const dot = document.createElement("div");
+  dot.className = "cursor-dot";
+  [ring, dot].forEach((el) => {
+    el.setAttribute("aria-hidden", "true");
+    document.body.appendChild(el);
+  });
+  document.documentElement.classList.add("has-cursor");
+
+  const dx = gsap.quickTo(dot, "x", { duration: 0.08, ease: "power2.out" });
+  const dy = gsap.quickTo(dot, "y", { duration: 0.08, ease: "power2.out" });
+  const rx = gsap.quickTo(ring, "x", { duration: 0.5, ease: "power3.out" });
+  const ry = gsap.quickTo(ring, "y", { duration: 0.5, ease: "power3.out" });
+
+  const INTERACTIVE = "a, button, [role=tab], label, summary, [data-sticker], [tabindex]:not([tabindex='-1'])";
+  const TEXT = "input:not([type=checkbox]):not([type=radio]):not([type=submit]), textarea, select, [contenteditable=true]";
+  let shown = false;
+
+  const setState = (target: Element | null) => {
+    const view = target?.closest<HTMLElement>("[data-cursor]");
+    if (view) {
+      ring.dataset.state = "view";
+      label.textContent = view.dataset.cursor || "View";
+      return;
+    }
+    label.textContent = "";
+    if (target?.closest(TEXT)) ring.dataset.state = "text";
+    else if (target?.closest(INTERACTIVE)) ring.dataset.state = "link";
+    else delete ring.dataset.state;
+  };
+
   window.addEventListener(
     "pointermove",
     (e) => {
-      x(e.clientX);
-      y(e.clientY);
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      dx(e.clientX);
+      dy(e.clientY);
+      rx(e.clientX);
+      ry(e.clientY);
+      if (!shown) {
+        shown = true;
+        gsap.set([ring, dot], { x: e.clientX, y: e.clientY });
+        document.documentElement.dataset.cursorOn = "";
+      }
     },
     { passive: true },
   );
-  targets.forEach((t) => {
-    t.addEventListener("pointerenter", () => {
-      label.textContent = t.dataset.cursor || "View";
-      label.dataset.on = "";
-    });
-    t.addEventListener("pointerleave", () => label.removeAttribute("data-on"));
+  document.addEventListener("pointerover", (e) => setState(e.target as Element), { passive: true });
+  document.addEventListener("pointerdown", () => (ring.dataset.down = ""), { passive: true });
+  document.addEventListener("pointerup", () => delete ring.dataset.down, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => {
+    shown = false;
+    delete document.documentElement.dataset.cursorOn;
   });
-  // Leaving the page (or a view transition starting) hides it.
-  window.addEventListener("pagehide", () => label.removeAttribute("data-on"));
+  window.addEventListener("pagehide", () => {
+    delete ring.dataset.state;
+    label.textContent = "";
+  });
+
+  // Magnetic elements: pull toward the pointer by a fraction of the offset.
+  document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
+    const strength = Number(el.dataset.magnetic) || 0.3;
+    const mx = gsap.quickTo(el, "--mx", { duration: 0.4, ease: "power3.out" });
+    const my = gsap.quickTo(el, "--my", { duration: 0.4, ease: "power3.out" });
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      mx((e.clientX - (r.left + r.width / 2)) * strength);
+      my((e.clientY - (r.top + r.height / 2)) * strength);
+    });
+    el.addEventListener("pointerleave", () => {
+      gsap.to(el, { "--mx": 0, "--my": 0, duration: 0.9, ease: "elastic.out(1, 0.4)" });
+    });
+  });
 }
 
 /** Flagship stories: the step nearest the middle of the screen drives the sticky visual. */

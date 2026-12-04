@@ -7,6 +7,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       className={`${styles.toggle} ${className ?? ""}`}
       data-theme-toggle=""
+      data-magnetic="0.4"
       aria-label="Toggle color theme"
       // The head script relabels this button for the saved theme before React hydrates.
       suppressHydrationWarning

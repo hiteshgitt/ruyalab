@@ -87,7 +87,7 @@ export function Products() {
                       {p.description}
                     </p>
                     <p className={styles.links} data-reveal>
-                      <a href={`/products/${p.slug}`} className={styles.more} data-track="product_case_study" data-track-label={p.slug}>
+                      <a href={`/products/${p.slug}`} className={styles.more} data-magnetic="0.25" data-track="product_case_study" data-track-label={p.slug}>
                         Explore {p.name}
                         <span aria-hidden="true"> →</span>
                       </a>
