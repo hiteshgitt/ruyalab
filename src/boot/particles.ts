@@ -12,6 +12,9 @@
 const VERT = `
 attribute vec2 a_pos;
 attribute vec3 a_rand;
+attribute float a_letter;
+uniform float u_hover[8];
+uniform vec3 u_hues[8];
 uniform vec2 u_res;
 uniform vec2 u_mouse;
 uniform float u_time;
@@ -19,12 +22,23 @@ uniform float u_scatter;
 uniform float u_size;
 uniform float u_dpr;
 varying float v_alpha;
+varying vec3 v_tint;
+varying float v_mix;
 void main() {
+  int li = int(a_letter + 0.5);
+  float hv = 0.0;
+  vec3 hue = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    if (i == li) { hv = u_hover[i]; hue = u_hues[i]; }
+  }
+  v_tint = hue;
+  v_mix = hv;
   vec2 p = a_pos;
+  p.y -= hv * u_res.y * 0.035;
   vec2 d = p - u_mouse;
   float dist = length(d);
-  float f = smoothstep(150.0, 0.0, dist);
-  p += normalize(d + 0.0001) * f * 80.0 * (0.55 + a_rand.x);
+  float f = smoothstep(120.0, 0.0, dist) * (1.0 - hv * 0.55);
+  p += normalize(d + 0.0001) * f * 60.0 * (0.55 + a_rand.x);
   p += vec2(sin(u_time * 1.4 + a_rand.y * 6.283), cos(u_time * 1.1 + a_rand.z * 6.283)) * (f * 3.0 + u_scatter * 4.0);
   p += (a_rand.xy - 0.5) * u_scatter * 700.0 + vec2(0.0, -u_scatter * 320.0 * (0.4 + a_rand.z));
   vec2 clip = (p / u_res) * 2.0 - 1.0;
@@ -37,10 +51,12 @@ const FRAG = `
 precision mediump float;
 uniform vec3 u_color;
 varying float v_alpha;
+varying vec3 v_tint;
+varying float v_mix;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.36, d);
-  gl_FragColor = vec4(u_color, v_alpha * a);
+  gl_FragColor = vec4(mix(u_color, v_tint, v_mix), v_alpha * a);
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -80,6 +96,9 @@ export function bootParticles() {
   const loc = {
     pos: gl.getAttribLocation(prog, "a_pos"),
     rand: gl.getAttribLocation(prog, "a_rand"),
+    letter: gl.getAttribLocation(prog, "a_letter"),
+    hover: gl.getUniformLocation(prog, "u_hover"),
+    hues: gl.getUniformLocation(prog, "u_hues"),
     res: gl.getUniformLocation(prog, "u_res"),
     mouse: gl.getUniformLocation(prog, "u_mouse"),
     time: gl.getUniformLocation(prog, "u_time"),
@@ -90,6 +109,7 @@ export function bootParticles() {
   };
   const posBuf = gl.createBuffer();
   const randBuf = gl.createBuffer();
+  const letterBuf = gl.createBuffer();
 
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";
@@ -119,8 +139,8 @@ export function bootParticles() {
     if (!ctx) return;
     const cs = getComputedStyle(word);
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    ctx.fillStyle = "#000";
-    word.querySelectorAll<HTMLElement>("span").forEach((span) => {
+    word.querySelectorAll<HTMLElement>("span").forEach((span, li) => {
+      ctx.fillStyle = `rgb(${(li + 1) * 30},0,0)`;
       const r = span.getBoundingClientRect();
       const ch = span.textContent ?? "";
       const m = ctx.measureText(ch);
@@ -134,10 +154,13 @@ export function bootParticles() {
     size = step * 1.45;
     const pos: number[] = [];
     const rnd: number[] = [];
+    const let_: number[] = [];
     for (let y = 0; y < off.height; y += step) {
       for (let x = 0; x < off.width; x += step) {
-        if (img[(y * off.width + x) * 4 + 3] > 128) {
+        if (img[(y * off.width + x) * 4 + 3] > 200) {
+          const i4 = (y * off.width + x) * 4;
           pos.push(x, y);
+          let_.push(Math.min(7, Math.max(0, Math.round(img[i4] / 30) - 1)));
           rnd.push(Math.random(), Math.random(), Math.random());
         }
       }
@@ -147,6 +170,8 @@ export function bootParticles() {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, randBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rnd), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, letterBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(let_), gl.STATIC_DRAW);
     canvas.style.top = `${-padY}px`;
     canvas.style.height = `${h + padY * 2}px`;
     canvas.width = Math.round(w * dpr);
@@ -155,9 +180,35 @@ export function bootParticles() {
   };
 
   let color = parseColor(getComputedStyle(word).color);
+  // Hover colours, cycling through the brand palette (re-read on theme change).
+  const hues = new Float32Array(24);
+  const readHues = () => {
+    const root = getComputedStyle(document.documentElement);
+    const pal = ["--c-blue", "--c-orange", "--c-violet"].map((v) => {
+      const hex = root.getPropertyValue(v).trim();
+      const n = parseInt(hex.replace("#", ""), 16);
+      return Number.isNaN(n) ? [0.18, 0.27, 1] : [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    });
+    for (let i = 0; i < 8; i++) hues.set(pal[i % pal.length], i * 3);
+  };
+  readHues();
+  const hover = new Float32Array(8);
+  const hoverTarget = new Float32Array(8);
+  word.querySelectorAll<HTMLElement>("span").forEach((span, i) => {
+    if (i > 7) return;
+    span.addEventListener("pointerenter", () => {
+      hoverTarget[i] = 1;
+      kick();
+    });
+    span.addEventListener("pointerleave", () => {
+      hoverTarget[i] = 0;
+      kick();
+    });
+  });
   new MutationObserver(() => {
     word.removeAttribute("data-gl");
     color = parseColor(getComputedStyle(word).color);
+    readHues();
     word.setAttribute("data-gl", "");
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -192,6 +243,7 @@ export function bootParticles() {
     if (!visible || document.hidden || !count) return;
     mouse.x += (target.x - mouse.x) * 0.14;
     mouse.y += (target.y - mouse.y) * 0.14;
+    for (let i = 0; i < 8; i++) hover[i] += (hoverTarget[i] - hover[i]) * 0.12;
     const heroH = (hero as HTMLElement).offsetHeight || h;
     const sc = Math.min(1, Math.max(0, window.scrollY / (heroH * 0.6)));
     const scatter = sc * sc * (3 - 2 * sc);
@@ -205,12 +257,17 @@ export function bootParticles() {
     gl.uniform1f(loc.size, size);
     gl.uniform1f(loc.dpr, dpr);
     gl.uniform3f(loc.color, color[0], color[1], color[2]);
+    gl.uniform1fv(loc.hover, hover);
+    gl.uniform3fv(loc.hues, hues);
     gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
     gl.enableVertexAttribArray(loc.pos);
     gl.vertexAttribPointer(loc.pos, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, randBuf);
     gl.enableVertexAttribArray(loc.rand);
     gl.vertexAttribPointer(loc.rand, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, letterBuf);
+    gl.enableVertexAttribArray(loc.letter);
+    gl.vertexAttribPointer(loc.letter, 1, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.POINTS, 0, count);
 
     if (!drawn) {
