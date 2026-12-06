@@ -97,15 +97,22 @@
   user-select: none;
 }
 
-.mega span {
-  display: block;
+.megaWord {
+  position: relative;
+  display: flex;
+  justify-content: center;
   font-family: var(--f-display);
   font-size: calc((min(100vw, var(--max-w)) - 2 * var(--gutter)) / 3.18);
   line-height: 0.8;
   text-transform: uppercase;
   letter-spacing: -0.01em;
-  text-align: center;
   color: var(--c-text);
+}
+
+/* Letters take the pointer so the particle hover colour can find them */
+.megaWord > span {
+  display: inline-block;
+  pointer-events: auto;
 }
 
 /* Mascot peeking over the wordmark */

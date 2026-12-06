@@ -251,30 +251,37 @@
 }
 
 /*
- * Desktop: an asymmetric editorial spread, kept in reading order.
- *   Row 1  WebMonitor (flagship, 8)   ·  RuyaShield (4, dropped)
- *   Row 2  RuyaFlow (5)               ·  Rugo (6, dropped)
- *   Row 3  Talkel (flagship, 7)       ·  Talkel Schools (4, dropped)
+ * Desktop: an asymmetric editorial spread, kept in reading order. Columns are
+ * shared edge to edge (7 + 5, 5 + 7, 7 + 5) so nothing leaves a dead column,
+ * and panels take the art's own wide proportion so it fills them.
+ *   Row 1  WebMonitor (flagship, 7)  ·  RuyaShield (5, slight drop)
+ *   Row 2  RuyaFlow (5)              ·  Rugo (7)
+ *   Row 3  Talkel (flagship, 7)      ·  Talkel Schools (5, slight drop)
  */
 @media (min-width: 1024px) {
+  .list {
+    row-gap: clamp(3rem, 1.5rem + 3vw, 5rem);
+  }
+
   .visual {
-    aspect-ratio: auto;
-    height: clamp(20rem, 6rem + 26vw, 40rem);
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 11;
   }
 
   .item[data-slot="webmonitor"],
   .item[data-slot="talkel"] {
-    grid-column: 1 / span 8;
+    grid-column: 1 / span 7;
   }
   .item[data-slot="webmonitor"] .visual,
   .item[data-slot="talkel"] .visual {
-    aspect-ratio: auto;
-    height: clamp(26rem, 8rem + 34vw, 52rem);
+    aspect-ratio: 16 / 10;
   }
 
-  .item[data-slot="ruyashield"] {
-    grid-column: 9 / -1;
-    margin-top: clamp(6rem, 12vw, 16rem);
+  .item[data-slot="ruyashield"],
+  .item[data-slot="talkel-school"] {
+    grid-column: 8 / -1;
+    margin-top: clamp(2.5rem, 5vw, 6rem);
   }
 
   .item[data-slot="ruyaflow"] {
@@ -282,16 +289,9 @@
   }
 
   .item[data-slot="rugo"] {
-    grid-column: 7 / -1;
-    margin-top: clamp(4rem, 9vw, 11rem);
+    grid-column: 6 / -1;
   }
-
-  .item[data-slot="talkel"] {
-    grid-column: 2 / span 7;
-  }
-
-  .item[data-slot="talkel-school"] {
-    grid-column: 9 / -1;
-    margin-top: clamp(6rem, 14vw, 18rem);
+  .item[data-slot="rugo"] .visual {
+    aspect-ratio: 16 / 10;
   }
 }

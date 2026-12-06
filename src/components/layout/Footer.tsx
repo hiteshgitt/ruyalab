@@ -69,7 +69,11 @@ export async function Footer() {
 
       <div className={styles.mega} aria-hidden="true">
         <Mascot pose="hero" decorative className={styles.peek} />
-        <span>Ruyalab</span>
+        <span className={styles.megaWord} data-particle-word="in">
+          {"Ruyalab".split("").map((ch, i) => (
+            <span key={i}>{ch}</span>
+          ))}
+        </span>
       </div>
     </footer>
   );

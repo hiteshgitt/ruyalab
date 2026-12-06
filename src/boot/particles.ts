@@ -72,11 +72,20 @@ function parseColor(css: string): [number, number, number] {
   return [m[0] / 255, m[1] / 255, m[2] / 255];
 }
 
+/**
+ * Every [data-particle-word] becomes a particle field. "out" (the hero):
+ * whole at rest, scattering as you scroll away. "in" (the footer): arrives
+ * scattered and gathers into the word as it scrolls into view.
+ */
 export function bootParticles() {
   if (!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-  const word = document.querySelector<HTMLElement>("[data-hero-word]");
-  if (!word) return;
-  const hero = word.closest("section") ?? word;
+  document.querySelectorAll<HTMLElement>("[data-particle-word]").forEach((el) => {
+    mount(el, el.dataset.particleWord === "in" ? "in" : "out");
+  });
+}
+
+function mount(word: HTMLElement, mode: "out" | "in") {
+  const hero = mode === "out" ? (word.closest("section") ?? word) : word;
 
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
@@ -142,7 +151,8 @@ export function bootParticles() {
     word.querySelectorAll<HTMLElement>("span").forEach((span, li) => {
       ctx.fillStyle = `rgb(${(li + 1) * 30},0,0)`;
       const r = span.getBoundingClientRect();
-      const ch = span.textContent ?? "";
+      const raw = span.textContent ?? "";
+      const ch = cs.textTransform === "uppercase" ? raw.toUpperCase() : raw;
       const m = ctx.measureText(ch);
       const asc = m.fontBoundingBoxAscent;
       const desc = m.fontBoundingBoxDescent;
@@ -244,8 +254,21 @@ export function bootParticles() {
     mouse.x += (target.x - mouse.x) * 0.14;
     mouse.y += (target.y - mouse.y) * 0.14;
     for (let i = 0; i < 8; i++) hover[i] += (hoverTarget[i] - hover[i]) * 0.12;
-    const heroH = (hero as HTMLElement).offsetHeight || h;
-    const sc = Math.min(1, Math.max(0, window.scrollY / (heroH * 0.6)));
+    let sc: number;
+    if (mode === "out") {
+      const heroH = (hero as HTMLElement).offsetHeight || h;
+      sc = Math.min(1, Math.max(0, window.scrollY / (heroH * 0.6)));
+    } else {
+      // Gathers over the last stretch before the word is fully on screen.
+      // Fully gathered once it is well on screen, or at the very bottom of the
+      // page if the page cannot scroll that far (the footer word is cropped).
+      const top = word.getBoundingClientRect().top;
+      const vh = window.innerHeight;
+      const maxScroll = document.documentElement.scrollHeight - vh;
+      const topAtEnd = top - (maxScroll - window.scrollY);
+      const end = Math.max(vh - h * 1.1, topAtEnd);
+      sc = Math.min(1, Math.max(0, (top - end) / (vh * 0.45)));
+    }
     const scatter = sc * sc * (3 - 2 * sc);
 
     gl.clearColor(0, 0, 0, 0);

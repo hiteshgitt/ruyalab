@@ -426,6 +426,6 @@ html[data-intro] .intro {
 }
 
 /* Hero wordmark handed to the WebGL particles (boot/particles.ts) once they draw */
-[data-hero-word][data-gl] > span {
+[data-particle-word][data-gl] > span {
   color: transparent !important;
 }
