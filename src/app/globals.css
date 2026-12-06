@@ -422,7 +422,6 @@ html[data-intro] .intro {
 @keyframes intro-lift {
   to {
     transform: translateY(-100%);
-    visibility: hidden;
   }
 }
 
